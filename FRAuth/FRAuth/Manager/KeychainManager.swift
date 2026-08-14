@@ -326,9 +326,13 @@ struct KeychainManager {
         if newToken.value != currentSessionToken!.value {
             FRLog.w("SDK identified existing Session Token (\(currentSessionToken!.value)) and received Session Token (\(newToken.value))'s mismatch; ending old session")
 
-            // Revoke the old SSO token on the server (fire-and-forget; local cleanup is immediate).
-            // clearCookies: false — the new session's cookies from /authenticate must not be wiped.
-            SessionManager.currentManager?.revokeSSOToken(clearCookies: false)
+            // With no access token there is nothing left that could diverge from the session, and the
+            // token is overwritten below regardless, so the server-side revoke is made opt-out here.
+            if FRAuth.revokeStaleSessionOnMismatch {
+                // Revoke the old SSO token on the server (fire-and-forget; local cleanup is immediate).
+                // clearCookies: false — the new session's cookies from /authenticate must not be wiped.
+                SessionManager.currentManager?.revokeSSOToken(clearCookies: false)
+            }
         }
         
         // Case 4: Existing SSO token matches OR no access token to invalidate — just store the new SSO.

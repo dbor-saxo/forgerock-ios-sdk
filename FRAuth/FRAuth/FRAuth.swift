@@ -39,6 +39,15 @@ public final class FRAuth: NSObject {
     /// Shared instance of FRAuth
     @objc
     public static var shared: FRAuth? = nil
+
+    /// Controls whether completing a journey revokes a superseded SSO session on the server.
+    ///
+    /// Upstream 4.9+ always revokes, which costs SSO-token-only integrations one AM logout call per
+    /// completed journey (see KeychainManager.handleSessionToken "Case 3"). Upstream has no such flag;
+    /// this fork defaults it to `false` so the behaviour is selected purely by which pod source is used,
+    /// with no application-side code change. 4.8.x behaviour == `false`.
+    @objc
+    public static var revokeStaleSessionOnMismatch: Bool = false
     
     public var options: FROptions? = nil
     /// AuthServiceName; AuthTree name for user authentication
